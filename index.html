@@ -2970,6 +2970,12 @@
     });
     var linePath = 'M' + points.join(' L');
     var areaPath = 'M0 100 L' + points.join(' L') + ' L100 100 Z';
+    if(isWeekly){
+      var firstY = 100 - (maxDaily ? daily[0].value / maxDaily * 100 : 0);
+      var lastY = 100 - (maxDaily ? daily[n - 1].value / maxDaily * 100 : 0);
+      linePath = 'M0 ' + firstY.toFixed(2) + ' L' + points.join(' L') + ' L100 ' + lastY.toFixed(2);
+      areaPath = 'M0 ' + firstY.toFixed(2) + ' L' + points.join(' L') + ' L100 ' + lastY.toFixed(2) + ' L100 100 L0 100 Z';
+    }
     var startIdx = daily.findIndex(function(d){ return d.period === 'during'; });
     if(startIdx < 0) startIdx = n - 1;
     var startX = isWeekly ? startIdx / n * 100 : (n === 1 ? 0 : startIdx / (n - 1) * 100);
