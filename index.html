@@ -2533,6 +2533,10 @@
             [
               "2026-11-30",
               "11.30"
+            ],
+            [
+              "2026-12-06",
+              "12.06"
             ]
           ],
           "weeklyStartLabel": "11.16 投放开始"
@@ -2931,6 +2935,8 @@
     var isWeekly = !!weekly;
     var n = daily.length;
     if(!n) return;
+    var pointX = function(i){ return isWeekly ? (i + 0.5) / n * 100 : (n === 1 ? 0 : i / (n - 1) * 100); };
+    var boundaryX = function(i){ return isWeekly ? i / n * 100 : (n === 1 ? 0 : i / (n - 1) * 100); };
     var vals = daily.map(function(d){ return d.value; });
     var maxDaily = Math.ceil(Math.max.apply(null, vals) / 2000) * 2000;
     var yogurtVals = daily.map(function(d){ return d.yogurt; }).filter(function(v){ return v != null; });
@@ -2940,7 +2946,7 @@
     var yogurtStarted = false;
     daily.forEach(function(d, i){
       if(d.yogurt == null || !maxYogurt) return;
-      var x = n === 1 ? 0 : i / (n - 1) * 100;
+      var x = pointX(i);
       var y = 100 - d.yogurt / maxYogurt * 100;
       yogurtPath += (yogurtStarted ? ' L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2);
       yogurtStarted = true;
@@ -2948,17 +2954,17 @@
     var peakDaily = daily[0];
     daily.forEach(function(d){ if(d.value > peakDaily.value) peakDaily = d; });
     var peakDailyIdx = daily.indexOf(peakDaily);
-    var peakDailyX = n === 1 ? 0 : peakDailyIdx / (n - 1) * 100;
+    var peakDailyX = pointX(peakDailyIdx);
     var peakDailyY = 100 - (maxDaily ? peakDaily.value / maxDaily * 100 : 0);
     var peakYogurt = null;
     var peakYogurtIdx = -1;
     daily.forEach(function(d, i){
       if(d.yogurt != null && (peakYogurt == null || d.yogurt > peakYogurt)){ peakYogurt = d.yogurt; peakYogurtIdx = i; }
     });
-    var peakYogurtX = peakYogurtIdx >= 0 && n > 1 ? peakYogurtIdx / (n - 1) * 100 : 0;
+    var peakYogurtX = peakYogurtIdx >= 0 ? pointX(peakYogurtIdx) : 0;
     var peakYogurtY = peakYogurt != null && maxYogurt ? 100 - peakYogurt / maxYogurt * 100 : 0;
     var points = daily.map(function(d, i){
-      var x = n === 1 ? 0 : i / (n - 1) * 100;
+      var x = pointX(i);
       var y = 100 - (maxDaily ? d.value / maxDaily * 100 : 0);
       return x.toFixed(2) + ' ' + y.toFixed(2);
     });
@@ -2966,7 +2972,7 @@
     var areaPath = 'M0 100 L' + points.join(' L') + ' L100 100 Z';
     var startIdx = daily.findIndex(function(d){ return d.period === 'during'; });
     if(startIdx < 0) startIdx = n - 1;
-    var startX = n === 1 ? 0 : startIdx / (n - 1) * 100;
+    var startX = isWeekly ? startIdx / n * 100 : (n === 1 ? 0 : startIdx / (n - 1) * 100);
     var preVal = isWeekly ? internal.weeklyPreAvg : internal.pre.daily;
     var durVal = isWeekly ? internal.weeklyDuringAvg : internal.during.daily;
     var preAvg = maxDaily ? preVal / maxDaily * 100 : 0;
@@ -2974,10 +2980,15 @@
     var yLeft = [maxDaily, maxDaily * 0.75, maxDaily * 0.5, maxDaily * 0.25, 0].map(function(v){ return '<span>' + fmtInt(v) + '</span>'; }).join('');
     var yRight = hasYogurt ? [maxYogurt, maxYogurt * 0.75, maxYogurt * 0.5, maxYogurt * 0.25, 0].map(function(v){ return '<span>' + fmtInt(v) + '</span>'; }).join('') : '';
     var labelSource = isWeekly ? internal.weeklyLabels : internal.labels;
-    var labels = (labelSource || []).map(function(item){
-      var idx = daily.findIndex(function(d){ return d.date === item[0]; });
-      if(idx < 0) idx = 0;
-      var left = n === 1 ? 0 : idx / (n - 1) * 100;
+    var labels = (labelSource || []).map(function(item, i){
+      var left;
+      if(isWeekly){
+        left = i / n * 100;
+      }else{
+        var idx = daily.findIndex(function(d){ return d.date === item[0]; });
+        if(idx < 0) idx = 0;
+        left = n === 1 ? 0 : idx / (n - 1) * 100;
+      }
       return '<span style="left:' + left.toFixed(2) + '%">' + item[1] + '</span>';
     }).join('');
     var grid = [0, 25, 50, 75, 100].map(function(t){ return '<i style="top:' + t + '%"></i>'; }).join('');
@@ -2985,7 +2996,7 @@
     if(isWeekly){
       weekGrid = '<div class="trend-week-grid">' + daily.map(function(d, i){
         if(i === 0) return '';
-        return '<i style="left:' + (i / (n - 1) * 100).toFixed(2) + '%"></i>';
+        return '<i style="left:' + boundaryX(i).toFixed(2) + '%"></i>';
       }).join('') + '</div>';
     }
 
@@ -3022,7 +3033,7 @@
     hover.addEventListener('mousemove', function(e){
       var rect = plot.getBoundingClientRect();
       var x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-      var idx = Math.max(0, Math.min(n - 1, Math.round(x / rect.width * (n - 1))));
+      var idx = isWeekly ? Math.min(n - 1, Math.floor(x / rect.width * n)) : Math.max(0, Math.min(n - 1, Math.round(x / rect.width * (n - 1))));
       var d = daily[idx];
       if(!d) return;
       var avg = d.period === 'pre' ? preVal : durVal;
