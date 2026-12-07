@@ -415,6 +415,7 @@
   .pos-table .total-row td{padding-top:11px;border-top:1px solid var(--line);font-weight:750;background:#F7F8F4}
   .pos-share{display:inline-flex;align-items:center;padding:2px 6px;border-radius:5px;background:#F3F1EA;color:var(--ink-2);font-size:10.5px;font-weight:650}
   .pos-insight{margin-top:14px;padding:10px 12px;border-left:2px solid var(--green);border-radius:0 8px 8px 0;background:#F6FAF7;font-size:10.5px;line-height:1.7;color:var(--ink-2)}
+  .pos-split{display:block;font-size:9px;color:var(--muted);font-weight:500;white-space:nowrap}
   .pos-insight b{color:var(--green-deep)}
   .pos-insight div + div{margin-top:6px}
   .sales-note{display:flex;flex-direction:column;gap:2px;margin-top:14px;font-size:10.5px;line-height:1.7;color:var(--muted-2)}
@@ -2124,7 +2125,7 @@
           "grandTotal": 1053315,
           "products": [
             {
-              "name": "芒果船",
+              "name": "船系列（芒果船）",
               "color": "#8FA99A",
               "values": [
                 49818,
@@ -2148,7 +2149,7 @@
               "shareChange": -0.1879668955836259
             },
             {
-              "name": "酸奶碗",
+              "name": "酸奶碗（酸奶膏）",
               "color": "#0E8A4A",
               "values": [
                 68464,
@@ -2159,12 +2160,14 @@
               "share9": 0.41507143594690094,
               "shareChange": 0.21334005361077232
             }
-          ]
+          ],
+          "rangeLabel": "7–9月合计",
+          "insight": "酸奶膏上市后销量与酸奶碗合并计算。"
         }
       },
       "11": {
         "label": "11月",
-        "note": "OMS 10.26–12.06 · POS 暂无",
+        "note": "OMS 10.26–12.06 · POS 8–11月",
         "internal": {
           "pre": {
             "label": "投放前",
@@ -2454,9 +2457,145 @@
               "12.06"
             ]
           ],
-          "startLabel": "11.16 投放开始"
+          "startLabel": "11.16 投放开始",
+          "weekly": [
+            {
+              "date": "2026-10-26",
+              "end": "2026-11-01",
+              "label": "10.26–11.01",
+              "value": 9721.0,
+              "period": "pre"
+            },
+            {
+              "date": "2026-11-02",
+              "end": "2026-11-08",
+              "label": "11.02–11.08",
+              "value": 11048.0,
+              "period": "pre"
+            },
+            {
+              "date": "2026-11-09",
+              "end": "2026-11-15",
+              "label": "11.09–11.15",
+              "value": 13738.0,
+              "period": "pre"
+            },
+            {
+              "date": "2026-11-16",
+              "end": "2026-11-22",
+              "label": "11.16–11.22",
+              "value": 14180.0,
+              "period": "during"
+            },
+            {
+              "date": "2026-11-23",
+              "end": "2026-11-29",
+              "label": "11.23–11.29",
+              "value": 14968.0,
+              "period": "during"
+            },
+            {
+              "date": "2026-11-30",
+              "end": "2026-12-06",
+              "label": "11.30–12.06",
+              "value": 14891.0,
+              "period": "during"
+            }
+          ],
+          "weeklyPreAvg": 11502.3,
+          "weeklyDuringAvg": 14679.7,
+          "weeklyLabels": [
+            [
+              "2026-10-26",
+              "10.26"
+            ],
+            [
+              "2026-11-02",
+              "11.02"
+            ],
+            [
+              "2026-11-09",
+              "11.09"
+            ],
+            [
+              "2026-11-16",
+              "11.16"
+            ],
+            [
+              "2026-11-23",
+              "11.23"
+            ],
+            [
+              "2026-11-30",
+              "11.30"
+            ]
+          ],
+          "weeklyStartLabel": "11.16 投放开始"
         },
-        "pos": null
+        "pos": {
+          "months": [
+            "8月",
+            "9月",
+            "11月"
+          ],
+          "rangeLabel": "8–11月合计",
+          "totalNote": "含京东 18,067",
+          "totals": [
+            339382,
+            316864,
+            840081
+          ],
+          "grandTotal": 1496327,
+          "insight": "11月酸奶碗+酸奶膏合计 291,556 份，其中酸奶膏 140,695 份。",
+          "products": [
+            {
+              "name": "夹系列",
+              "color": "#F5C400",
+              "values": [
+                221100,
+                195202,
+                351425
+              ],
+              "total": 767727
+            },
+            {
+              "name": "船系列（芒果船）",
+              "color": "#8FA99A",
+              "values": [
+                49818,
+                49818,
+                179033
+              ],
+              "total": 278669
+            },
+            {
+              "name": "酸奶碗（酸奶膏）",
+              "color": "#0E8A4A",
+              "values": [
+                68464,
+                71844,
+                291556
+              ],
+              "total": 431864,
+              "combined": true,
+              "pasteValues": [
+                0,
+                0,
+                140695
+              ]
+            },
+            {
+              "name": "京东",
+              "color": "#B9B2A4",
+              "values": [
+                0,
+                0,
+                18067
+              ],
+              "total": 18067
+            }
+          ]
+        }
       }
     }
   }
@@ -2609,6 +2748,7 @@
 
   function renderFee(){
     var rows = [['m8', '8月'], ['m9', '9月'], ['m11', '11月']];
+    if(state.month !== 'all') rows = rows.filter(function(item){ return item[0] === state.month; });
     $('#feeRows').innerHTML = rows.map(function(item){
       var key = item[0], label = item[1];
       var o = OV[key];
@@ -2791,7 +2931,9 @@
     });
   }
   function renderPickupTrend(internal){
-    var daily = internal.daily;
+    var weekly = internal.weekly;
+    var daily = weekly || internal.daily;
+    var isWeekly = !!weekly;
     var n = daily.length;
     if(!n) return;
     var vals = daily.map(function(d){ return d.value; });
@@ -2830,11 +2972,14 @@
     var startIdx = daily.findIndex(function(d){ return d.period === 'during'; });
     if(startIdx < 0) startIdx = n - 1;
     var startX = n === 1 ? 0 : startIdx / (n - 1) * 100;
-    var preAvg = maxDaily ? internal.pre.daily / maxDaily * 100 : 0;
-    var durAvg = maxDaily ? internal.during.daily / maxDaily * 100 : 0;
+    var preVal = isWeekly ? internal.weeklyPreAvg : internal.pre.daily;
+    var durVal = isWeekly ? internal.weeklyDuringAvg : internal.during.daily;
+    var preAvg = maxDaily ? preVal / maxDaily * 100 : 0;
+    var durAvg = maxDaily ? durVal / maxDaily * 100 : 0;
     var yLeft = [maxDaily, maxDaily * 0.75, maxDaily * 0.5, maxDaily * 0.25, 0].map(function(v){ return '<span>' + fmtInt(v) + '</span>'; }).join('');
     var yRight = hasYogurt ? [maxYogurt, maxYogurt * 0.75, maxYogurt * 0.5, maxYogurt * 0.25, 0].map(function(v){ return '<span>' + fmtInt(v) + '</span>'; }).join('') : '';
-    var labels = (internal.labels || []).map(function(item){
+    var labelSource = isWeekly ? internal.weeklyLabels : internal.labels;
+    var labels = (labelSource || []).map(function(item){
       var idx = daily.findIndex(function(d){ return d.date === item[0]; });
       if(idx < 0) idx = 0;
       var left = n === 1 ? 0 : idx / (n - 1) * 100;
@@ -2842,10 +2987,10 @@
     }).join('');
     var grid = [0, 25, 50, 75, 100].map(function(t){ return '<i style="top:' + t + '%"></i>'; }).join('');
 
-    $('#trendTitle').textContent = hasYogurt ? '投放前后每日提货与酸奶膏曝光趋势' : '投放前后每日提货趋势';
-    $('#trendLegend').innerHTML = '<span><i class="line"></i>每日提货量</span>' +
+    $('#trendTitle').textContent = isWeekly ? '投放前后每周提货趋势' : (hasYogurt ? '投放前后每日提货与酸奶膏曝光趋势' : '投放前后每日提货趋势');
+    $('#trendLegend').innerHTML = '<span><i class="line"></i>' + (isWeekly ? '每周提货量' : '每日提货量') + '</span>' +
       (hasYogurt ? '<span title="按自身峰值归一化，仅看走势"><i class="line alt"></i>酸奶膏曝光趋势</span>' : '') +
-      '<span><i class="dash"></i>周期日均</span>';
+      '<span><i class="dash"></i>' + (isWeekly ? '周期周均' : '周期日均') + '</span>';
     $('#pickupTrend').innerHTML = '<div class="trend-chart' + (hasYogurt ? '' : ' no-yogurt') + '">' +
       '<div class="trend-axis-left">' + yLeft + '</div>' +
       '<div class="trend-axis-right">' + yRight + '</div>' +
@@ -2853,16 +2998,16 @@
         '<div class="trend-band pre" style="left:0;width:' + startX.toFixed(2) + '%"></div>' +
         '<div class="trend-band during" style="left:' + startX.toFixed(2) + '%;width:' + (100 - startX).toFixed(2) + '%"></div>' +
         '<div class="trend-grid">' + grid + '</div>' +
-        '<svg class="trend-daily" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="每日提货量折线">' +
+        '<svg class="trend-daily" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="' + (isWeekly ? '每周' : '每日') + '提货量折线">' +
           '<path class="area" d="' + areaPath + '"></path>' +
           '<path class="line" d="' + linePath + '"></path>' +
           (yogurtPath ? '<path class="exposure" d="' + yogurtPath + '"></path>' : '') +
         '</svg>' +
         '<div class="trend-peak daily" style="left:' + peakDailyX.toFixed(2) + '%;top:' + peakDailyY.toFixed(2) + '%"></div>' +
         (peakYogurtIdx >= 0 ? '<div class="trend-peak yogurt" style="left:' + peakYogurtX.toFixed(2) + '%;top:' + peakYogurtY.toFixed(2) + '%"></div>' : '') +
-        '<div class="trend-avg pre" style="left:0;width:' + startX.toFixed(2) + '%;bottom:' + preAvg.toFixed(2) + '%"><span>投放前 ' + fmtInt(Math.round(internal.pre.daily)) + '</span></div>' +
-        '<div class="trend-avg during" style="left:' + startX.toFixed(2) + '%;width:' + (100 - startX).toFixed(2) + '%;bottom:' + durAvg.toFixed(2) + '%"><span>投放期 ' + fmtInt(Math.round(internal.during.daily)) + '</span></div>' +
-        '<div class="trend-start" style="left:' + startX.toFixed(2) + '%"><span>' + (internal.startLabel || '投放开始') + '</span></div>' +
+        '<div class="trend-avg pre" style="left:0;width:' + startX.toFixed(2) + '%;bottom:' + preAvg.toFixed(2) + '%"><span>投放前 ' + fmtInt(Math.round(preVal)) + '</span></div>' +
+        '<div class="trend-avg during" style="left:' + startX.toFixed(2) + '%;width:' + (100 - startX).toFixed(2) + '%;bottom:' + durAvg.toFixed(2) + '%"><span>投放期 ' + fmtInt(Math.round(durVal)) + '</span></div>' +
+        '<div class="trend-start" style="left:' + startX.toFixed(2) + '%"><span>' + ((isWeekly ? internal.weeklyStartLabel : internal.startLabel) || '投放开始') + '</span></div>' +
         '<div class="trend-hover" id="trendHover"></div>' +
         '<div class="trend-tooltip" id="trendTooltip"></div>' +
       '</div>' +
@@ -2878,9 +3023,10 @@
       var idx = Math.max(0, Math.min(n - 1, Math.round(x / rect.width * (n - 1))));
       var d = daily[idx];
       if(!d) return;
-      var avg = d.period === 'pre' ? internal.pre.daily : internal.during.daily;
+      var avg = d.period === 'pre' ? preVal : durVal;
       var yogurtLine = d.yogurt != null ? '<br>酸奶膏曝光 ' + fmtInt(Math.round(d.yogurt)) : '';
-      tooltip.innerHTML = '<b>' + d.date + '</b><br>' + fmtInt(d.value) + ' 桶 · ' + (d.period === 'pre' ? '投放前' : '投放期') + '<br>周期日均 ' + fmtInt(Math.round(avg)) + ' 桶' + yogurtLine;
+      var tipDate = isWeekly ? (d.label || d.date) : d.date;
+      tooltip.innerHTML = '<b>' + tipDate + '</b><br>' + fmtInt(d.value) + ' 桶 · ' + (d.period === 'pre' ? '投放前' : '投放期') + '<br>' + (isWeekly ? '周期周均 ' : '周期日均 ') + fmtInt(Math.round(avg)) + ' 桶' + yogurtLine;
       tooltip.style.left = Math.max(70, Math.min(rect.width - 70, x)) + 'px';
       tooltip.classList.add('show');
     });
@@ -2904,9 +3050,12 @@
     var totals = pos.totals;
     var grand = pos.grandTotal;
     var shares = totals.map(function(v){ return v / grand * 100; });
+    var rangeLabel = pos.rangeLabel || '7–9月合计';
     $('#posKpiGrid').innerHTML = months.map(function(m, i){
-      return salesKpi(m + '销售', fmtInt(totals[i]), '件', '占3个月 ' + shares[i].toFixed(1) + '%' + (i === 2 ? ' · 3个月最高' : ''));
-    }).join('') + salesKpi('7–9月合计', fmtInt(grand), '件', '前台销售数量 · 3个月累计');
+      var note = '占3个月 ' + shares[i].toFixed(1) + '%' + (i === months.length - 1 ? ' · 3个月最高' : '');
+      if(pos.totalNote && i === months.length - 1) note += ' · ' + pos.totalNote;
+      return salesKpi(m + '销售', fmtInt(totals[i]), '件', note);
+    }).join('') + salesKpi(rangeLabel, fmtInt(grand), '件', '前台销售数量 · 3个月累计');
 
     $('#posLegend').innerHTML = pos.products.map(function(p){
       return '<span><i style="background:' + p.color + '"></i>' + p.name + '</span>';
@@ -2916,12 +3065,13 @@
     var plotW = W - left - right, plotH = H - top - bottom;
     var max = Math.ceil(Math.max.apply(null, totals) / 100000) * 100000;
     function yScale(v){ return top + plotH - v / max * plotH; }
-    var grid = [0, 100000, 200000, 300000, 400000].map(function(v){
+    var gridVals = [0, max * .25, max * .5, max * .75, max];
+    var grid = gridVals.map(function(v){
       var y = yScale(v);
       return '<line x1="' + left + '" x2="' + (W - right) + '" y1="' + y + '" y2="' + y + '" stroke="#F0EEE6" stroke-dasharray="3 3"></line>' +
         '<text x="' + (left - 7) + '" y="' + (y + 3) + '" text-anchor="end" font-size="9" fill="#9AA29A">' + fmtInt(v) + '</text>';
     }).join('');
-    var slot = plotW / 3;
+    var slot = plotW / months.length;
     var barW = 56;
     var bars = months.map(function(m, i){
       var x = left + slot * i + (slot - barW) / 2;
@@ -2931,11 +3081,13 @@
         var h = p.values[i] / max * plotH;
         var y = base - h;
         segs += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + h + '" fill="' + p.color + '"><title>' + p.name + ' · ' + m + ' · ' + fmtInt(p.values[i]) + ' 件</title></rect>';
-        if(h > 20){
+        if(h > 9){
           var pct = totals[i] ? p.values[i] / totals[i] * 100 : 0;
           var txtColor = p.color === '#0E8A4A' ? '#FFFFFF' : '#17211B';
-          segs += '<text x="' + (x + barW / 2) + '" y="' + (y + h / 2 - 2) + '" text-anchor="middle" font-size="8.5" font-weight="700" fill="' + txtColor + '" pointer-events="none">' + pct.toFixed(1) + '%</text>' +
-            '<text x="' + (x + barW / 2) + '" y="' + (y + h / 2 + 9) + '" text-anchor="middle" font-size="7.5" fill="' + txtColor + '" fill-opacity=".9" pointer-events="none">' + fmtInt(p.values[i]) + '</text>';
+          segs += '<text x="' + (x + barW / 2) + '" y="' + (y + h / 2 - 2) + '" text-anchor="middle" font-size="8.5" font-weight="700" fill="' + txtColor + '" pointer-events="none">' + pct.toFixed(1) + '%</text>';
+          if(h > 26){
+            segs += '<text x="' + (x + barW / 2) + '" y="' + (y + h / 2 + 9) + '" text-anchor="middle" font-size="7.5" fill="' + txtColor + '" fill-opacity=".9" pointer-events="none">' + fmtInt(p.values[i]) + '</text>';
+          }
         }
         base = y;
       });
@@ -2969,22 +3121,28 @@
     var lxLabels = months.map(function(m, i){
       return '<text x="' + lxPos[i].toFixed(1) + '" y="' + (LH - 6) + '" text-anchor="middle" font-size="9" fill="#778177">' + m + '</text>';
     }).join('');
-    $('#posTrend').innerHTML = '<svg viewBox="0 0 440 100" role="img" aria-label="三款产品月度趋势">' +
+    $('#posTrend').innerHTML = '<svg viewBox="0 0 440 100" role="img" aria-label="产品线月度趋势">' +
       '<text x="0" y="9" font-size="9" fill="#9AA29A">产品线趋势</text>' + lGrid + lLines + lxLabels + '</svg>';
 
     var rows = pos.products.map(function(p){
+      var cells = p.values.map(function(v, i){
+        var extra = '';
+        if(p.combined && p.pasteValues && p.pasteValues[i]){
+          extra = ' <span class="pos-split" title="酸奶碗+酸奶膏加总 / 酸奶膏单独">/ ' + fmtInt(p.pasteValues[i]) + '</span>';
+        }
+        return '<td>' + fmtInt(v) + extra + '</td>';
+      }).join('');
       return '<tr>' +
         '<td><span class="prod"><i class="dot" style="background:' + p.color + '"></i>' + p.name + '</span></td>' +
-        '<td>' + fmtInt(p.values[0]) + '</td>' +
-        '<td>' + fmtInt(p.values[1]) + '</td>' +
-        '<td>' + fmtInt(p.values[2]) + '</td>' +
+        cells +
       '</tr>';
     }).join('');
-    var totalRow = '<tr class="total-row"><td>合计</td><td>' + fmtInt(totals[0]) + '</td><td>' + fmtInt(totals[1]) + '</td><td>' + fmtInt(totals[2]) + '</td></tr>';
+    var totalRow = '<tr class="total-row"><td>合计</td>' + totals.map(function(v){ return '<td>' + fmtInt(v) + '</td>'; }).join('') + '</tr>';
+    var insight = pos.insight || '酸奶膏上市后销量与酸奶碗合并计算。';
     $('#posTable').innerHTML = '<div class="pos-table-wrap"><table class="pos-table">' +
-      '<thead><tr><th>产品线</th><th>7月</th><th>8月</th><th>9月</th></tr></thead>' +
+      '<thead><tr><th>产品线</th>' + months.map(function(m){ return '<th>' + m + '</th>'; }).join('') + '</tr></thead>' +
       '<tbody>' + rows + totalRow + '</tbody></table></div>' +
-      '<div class="pos-insight"><div>酸奶膏上市后销量与酸奶碗合并计算。</div></div>';
+      '<div class="pos-insight"><div>' + insight + '</div></div>';
   }
 
   function renderAll(){
