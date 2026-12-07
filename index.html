@@ -432,6 +432,8 @@
   .sales-period-btn:hover{color:var(--green-deep)}
   .sales-period-btn.active{background:var(--green);color:#fff}
   .trend-chart.no-yogurt .trend-axis-right{display:none}
+  .trend-week-grid{position:absolute;inset:0;z-index:2;pointer-events:none}
+  .trend-week-grid i{position:absolute;top:0;bottom:0;border-left:1px dashed rgba(23,33,27,.2)}
   .editor-section{padding-bottom:44px}
   .editor-card{padding:20px}
   .editor-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
@@ -2908,6 +2910,7 @@
     } else {
       posSection.hidden = true;
     }
+    syncTextBoxesVisibility();
   }
 
   function initSalesPeriods(){
@@ -2976,6 +2979,13 @@
       return '<span style="left:' + left.toFixed(2) + '%">' + item[1] + '</span>';
     }).join('');
     var grid = [0, 25, 50, 75, 100].map(function(t){ return '<i style="top:' + t + '%"></i>'; }).join('');
+    var weekGrid = '';
+    if(isWeekly){
+      weekGrid = '<div class="trend-week-grid">' + daily.map(function(d, i){
+        if(i === 0) return '';
+        return '<i style="left:' + (i / (n - 1) * 100).toFixed(2) + '%"></i>';
+      }).join('') + '</div>';
+    }
 
     $('#trendTitle').textContent = isWeekly ? '投放前后每周提货趋势' : (hasYogurt ? '投放前后每日提货与酸奶膏曝光趋势' : '投放前后每日提货趋势');
     $('#trendLegend').innerHTML = '<span><i class="line"></i>' + (isWeekly ? '每周提货量' : '每日提货量') + '</span>' +
@@ -2987,7 +2997,7 @@
       '<div class="trend-plot">' +
         '<div class="trend-band pre" style="left:0;width:' + startX.toFixed(2) + '%"></div>' +
         '<div class="trend-band during" style="left:' + startX.toFixed(2) + '%;width:' + (100 - startX).toFixed(2) + '%"></div>' +
-        '<div class="trend-grid">' + grid + '</div>' +
+        '<div class="trend-grid">' + grid + '</div>' + weekGrid +
         '<svg class="trend-daily" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="' + (isWeekly ? '每周' : '每日') + '提货量折线">' +
           '<path class="area" d="' + areaPath + '"></path>' +
           '<path class="line" d="' + linePath + '"></path>' +
@@ -3053,13 +3063,12 @@
 
     var W = 440, H = 250, left = 42, right = 12, top = 24, bottom = 28;
     var plotW = W - left - right, plotH = H - top - bottom;
-    var max = Math.ceil(Math.max.apply(null, totals) / 100000) * 100000;
-    function yScale(v){ return top + plotH - v / max * plotH; }
-    var gridVals = [0, max * .25, max * .5, max * .75, max];
+    function yScale(v){ return top + plotH - v / 100 * plotH; }
+    var gridVals = [0, 25, 50, 75, 100];
     var grid = gridVals.map(function(v){
       var y = yScale(v);
       return '<line x1="' + left + '" x2="' + (W - right) + '" y1="' + y + '" y2="' + y + '" stroke="#F0EEE6" stroke-dasharray="3 3"></line>' +
-        '<text x="' + (left - 7) + '" y="' + (y + 3) + '" text-anchor="end" font-size="9" fill="#9AA29A">' + fmtInt(v) + '</text>';
+        '<text x="' + (left - 7) + '" y="' + (y + 3) + '" text-anchor="end" font-size="9" fill="#9AA29A">' + v + '%</text>';
     }).join('');
     var slot = plotW / months.length;
     var barW = 56;
@@ -3068,11 +3077,11 @@
       var base = top + plotH;
       var segs = '';
       pos.products.forEach(function(p){
-        var h = p.values[i] / max * plotH;
+        var pct = totals[i] ? p.values[i] / totals[i] * 100 : 0;
+        var h = pct / 100 * plotH;
         var y = base - h;
         segs += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + h + '" fill="' + p.color + '"><title>' + p.name + ' · ' + m + ' · ' + fmtInt(p.values[i]) + ' 件</title></rect>';
         if(h > 9){
-          var pct = totals[i] ? p.values[i] / totals[i] * 100 : 0;
           var txtColor = p.color === '#0E8A4A' ? '#FFFFFF' : '#17211B';
           segs += '<text x="' + (x + barW / 2) + '" y="' + (y + h / 2 - 2) + '" text-anchor="middle" font-size="8.5" font-weight="700" fill="' + txtColor + '" pointer-events="none">' + pct.toFixed(1) + '%</text>';
           if(h > 26){
@@ -3081,7 +3090,7 @@
         }
         base = y;
       });
-      var totalTop = yScale(totals[i]);
+      var totalTop = yScale(100);
       return '<g>' + segs +
         '<text x="' + (x + barW / 2) + '" y="' + (totalTop - 7) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#17211B">' + fmtInt(totals[i]) + '</text>' +
         '<text x="' + (x + barW / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10.5" fill="#778177">' + m + '</text>' +
@@ -3118,7 +3127,7 @@
       var cells = p.values.map(function(v, i){
         var extra = '';
         if(p.combined && p.pasteValues && p.pasteValues[i]){
-          extra = ' <span class="pos-split" title="酸奶碗+酸奶膏加总 / 酸奶膏单独">/ ' + fmtInt(p.pasteValues[i]) + '</span>';
+          extra = ' <span class="pos-split" title="酸奶碗+酸奶膏加总 / 酸奶膏单独">/ ' + fmtInt(p.pasteValues[i]) + '（仅酸奶膏）</span>';
         }
         return '<td>' + fmtInt(v) + extra + '</td>';
       }).join('');
@@ -3135,10 +3144,26 @@
       '<div class="pos-insight"><div>' + insight + '</div></div>';
   }
 
+  function syncTextBoxesVisibility(){
+    var blank = state.month === 'm11' || state.salesPeriod === '11';
+    $$('.inline-note').forEach(function(el){
+      if(blank){
+        el.value = '';
+        el.readOnly = true;
+        el.style.resize = 'none';
+      } else if(el.__sharedLoad){
+        el.readOnly = !(window.__qieguoAdmin && window.__qieguoAdmin.isAdmin);
+        el.style.resize = (window.__qieguoAdmin && window.__qieguoAdmin.isAdmin) ? 'vertical' : 'none';
+        el.__sharedLoad(true);
+      }
+    });
+  }
+
   function renderAll(){
     renderKpis();
     renderFee();
     renderTable();
+    syncTextBoxesVisibility();
   }
 
   function syncPeriodButtons(){
@@ -3166,14 +3191,16 @@
     boxes.forEach(function(pair){
       var el = document.getElementById(pair[0]);
       if(!el) return;
-      el.readOnly = !admin.isAdmin;
-      el.style.resize = admin.isAdmin ? 'vertical' : 'none';
+      var blankNow = state.month === 'm11' || state.salesPeriod === '11';
+      el.readOnly = !admin.isAdmin || blankNow;
+      el.style.resize = (!admin.isAdmin || blankNow) ? 'none' : 'vertical';
       var savedHeight = 0;
       var heightTimer = null;
       document.addEventListener('qieguo-admin-change', function(e){
         admin = e.detail || { isAdmin: false, token: '' };
-        el.readOnly = !admin.isAdmin;
-        el.style.resize = admin.isAdmin ? 'vertical' : 'none';
+        var blank = state.month === 'm11' || state.salesPeriod === '11';
+        el.readOnly = !admin.isAdmin || blank;
+        el.style.resize = (!admin.isAdmin || blank) ? 'none' : 'vertical';
         if(!admin.isAdmin){
           if(timer){ clearTimeout(timer); timer = null; }
           if(heightTimer){ clearTimeout(heightTimer); heightTimer = null; }
@@ -3192,6 +3219,7 @@
         setTimeout(function(){ el.classList.remove('saved'); }, 1100);
       }
       function load(force){
+        if(state.month === 'm11' || state.salesPeriod === '11'){ el.value = ''; return; }
         fetch(API + '/box/' + key, { cache: 'no-store' })
           .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
           .then(function(d){
@@ -3217,7 +3245,7 @@
           });
       }
       function save(){
-        if(!dirty || !admin.isAdmin) return;
+        if(!dirty || !admin.isAdmin || state.month === 'm11' || state.salesPeriod === '11') return;
         timer = null;
         var content = el.value;
         writeLocal(content);
@@ -3232,8 +3260,11 @@
           if(r.status === 401){ el.readOnly = true; }
         }).catch(function(){});
       }
-      el.value = readLocal();
+      el.__sharedLoad = load;
+      var initBlank = state.month === 'm11' || state.salesPeriod === '11';
+      el.value = initBlank ? '' : readLocal();
       saved = el.value;
+      if(initBlank){ el.readOnly = true; el.style.resize = 'none'; }
       function saveHeight(){
         if(!admin.isAdmin) return;
         var h = Math.round(el.offsetHeight);
