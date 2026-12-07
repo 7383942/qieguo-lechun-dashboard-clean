@@ -2125,7 +2125,7 @@
           "grandTotal": 1053315,
           "products": [
             {
-              "name": "船系列（芒果船）",
+              "name": "船系列",
               "color": "#8FA99A",
               "values": [
                 49818,
@@ -2162,7 +2162,8 @@
             }
           ],
           "rangeLabel": "7–9月合计",
-          "insight": "酸奶膏上市后销量与酸奶碗合并计算。"
+          "insight": "酸奶膏上市后销量与酸奶碗合并计算。",
+          "showTotal": true
         }
       },
       "11": {
@@ -2538,15 +2539,13 @@
             "9月",
             "11月"
           ],
-          "rangeLabel": "8–11月合计",
-          "totalNote": "含京东 18,067",
           "totals": [
             339382,
             316864,
-            840081
+            822014
           ],
-          "grandTotal": 1496327,
-          "insight": "11月酸奶碗+酸奶膏合计 291,556 份，其中酸奶膏 140,695 份。",
+          "grandTotal": 1478260,
+          "insight": "酸奶膏上市后销量与酸奶碗合并计算。",
           "products": [
             {
               "name": "夹系列",
@@ -2559,7 +2558,7 @@
               "total": 767727
             },
             {
-              "name": "船系列（芒果船）",
+              "name": "船系列",
               "color": "#8FA99A",
               "values": [
                 49818,
@@ -2583,18 +2582,9 @@
                 0,
                 140695
               ]
-            },
-            {
-              "name": "京东",
-              "color": "#B9B2A4",
-              "values": [
-                0,
-                0,
-                18067
-              ],
-              "total": 18067
             }
-          ]
+          ],
+          "showTotal": false
         }
       }
     }
@@ -3055,7 +3045,7 @@
       var note = '占3个月 ' + shares[i].toFixed(1) + '%' + (i === months.length - 1 ? ' · 3个月最高' : '');
       if(pos.totalNote && i === months.length - 1) note += ' · ' + pos.totalNote;
       return salesKpi(m + '销售', fmtInt(totals[i]), '件', note);
-    }).join('') + salesKpi(rangeLabel, fmtInt(grand), '件', '前台销售数量 · 3个月累计');
+    }).join('') + (pos.showTotal === false ? '' : salesKpi(rangeLabel, fmtInt(grand), '件', '前台销售数量 · 3个月累计'));
 
     $('#posLegend').innerHTML = pos.products.map(function(p){
       return '<span><i style="background:' + p.color + '"></i>' + p.name + '</span>';
