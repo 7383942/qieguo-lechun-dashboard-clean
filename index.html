@@ -193,7 +193,8 @@
   .fee-legend i,.fee-detail i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px;vertical-align:1px}
   .fee-legend .k,.fee-detail .k{background:var(--green)}
   .fee-legend .fs,.fee-detail .fs{background:var(--yellow)}
-  .fee-rows{display:grid;grid-template-columns:1fr;gap:18px;margin:6px 0 2px}
+  .fee-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:6px 0 2px}
+  .fee-rows.single{grid-template-columns:1fr;gap:18px}
   .fee-row{opacity:.42;transition:opacity .25s}
   .fee-row.active{opacity:1}
   .fee-row-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:12px}
@@ -2765,7 +2766,13 @@
 
   function renderFee(){
     var rows = [['m8', '8月'], ['m9', '9月'], ['m11', '11月']];
-    if(state.month !== 'all') rows = rows.filter(function(item){ return item[0] === state.month; });
+    var isAll = state.month === 'all';
+    if(isAll){
+      rows = [['m8', '8月'], ['m9', '9月']];
+    }else{
+      rows = rows.filter(function(item){ return item[0] === state.month; });
+    }
+    $('#feeRows').classList.toggle('single', !isAll);
     $('#feeRows').innerHTML = rows.map(function(item){
       var key = item[0], label = item[1];
       var o = OV[key];
@@ -3206,7 +3213,9 @@
   }
 
   function syncTextBoxKeys(){
+    var hide = state.month === 'all';
     $$('.inline-note').forEach(function(el){
+      el.style.display = hide ? 'none' : 'block';
       if(el.__syncKey) el.__syncKey();
     });
   }
