@@ -2935,7 +2935,7 @@
     } else {
       posSection.hidden = true;
     }
-    syncTextBoxesVisibility();
+    syncTextBoxKeys();
   }
 
   function initSalesPeriods(){
@@ -3205,23 +3205,9 @@
       '<div class="pos-insight"><div>' + insight + '</div></div>';
   }
 
-  function syncTextBoxesVisibility(){
-    var blank = state.month === 'm11' || state.salesPeriod === '11';
+  function syncTextBoxKeys(){
     $$('.inline-note').forEach(function(el){
-      if(blank){
-        var isAdmin = window.__qieguoAdmin && window.__qieguoAdmin.isAdmin;
-        el.readOnly = !isAdmin;
-        el.style.resize = isAdmin ? 'vertical' : 'none';
-        if(isAdmin){
-          if(el.__sharedLoad) el.__sharedLoad(true);
-        }else{
-          el.value = '';
-        }
-      } else if(el.__sharedLoad){
-        el.readOnly = !(window.__qieguoAdmin && window.__qieguoAdmin.isAdmin);
-        el.style.resize = (window.__qieguoAdmin && window.__qieguoAdmin.isAdmin) ? 'vertical' : 'none';
-        el.__sharedLoad(true);
-      }
+      if(el.__syncKey) el.__syncKey();
     });
   }
 
@@ -3229,7 +3215,7 @@
     renderKpis();
     renderFee();
     renderTable();
-    syncTextBoxesVisibility();
+    syncTextBoxKeys();
   }
 
   function syncPeriodButtons(){
@@ -3249,49 +3235,29 @@
     var API = 'https://qieguo-note.jxy19991215.workers.dev';
     var admin = window.__qieguoAdmin || { isAdmin: false, token: '' };
     var boxes = [
-      ['boxOverview', 'overview'],
-      ['boxDetail', 'detail'],
-      ['boxTrend', 'trend'],
-      ['boxPos', 'pos']
+      { id:'boxOverview', keyFor:function(){ return state.month === 'm11' ? 'overview11' : 'overview'; } },
+      { id:'boxDetail', keyFor:function(){ return state.month === 'm11' ? 'detail11' : 'detail'; } },
+      { id:'boxTrend', keyFor:function(){ return state.salesPeriod === '11' ? 'trend11' : 'trend'; } },
+      { id:'boxPos', keyFor:function(){ return state.salesPeriod === '11' ? 'pos11' : 'pos'; } }
     ];
-    boxes.forEach(function(pair){
-      var el = document.getElementById(pair[0]);
+    boxes.forEach(function(cfg){
+      var el = document.getElementById(cfg.id);
       if(!el) return;
-      var blankNow = state.month === 'm11' || state.salesPeriod === '11';
+      var key = cfg.keyFor();
+      var localKey = 'qieguo_box_' + key;
+      var saved = '', dirty = false, timer = null, heightTimer = null, savedHeight = 0;
       el.readOnly = !admin.isAdmin;
       el.style.resize = admin.isAdmin ? 'vertical' : 'none';
-      var savedHeight = 0;
-      var heightTimer = null;
-      document.addEventListener('qieguo-admin-change', function(e){
-        admin = e.detail || { isAdmin: false, token: '' };
-        var blank = state.month === 'm11' || state.salesPeriod === '11';
-        el.readOnly = !admin.isAdmin;
-        el.style.resize = admin.isAdmin ? 'vertical' : 'none';
-        if(blank){
-          if(admin.isAdmin){ load(true); } else { el.value = ''; }
-        }
-        if(!admin.isAdmin){
-          if(timer){ clearTimeout(timer); timer = null; }
-          if(heightTimer){ clearTimeout(heightTimer); heightTimer = null; }
-          dirty = false;
-        }
-      });
-      var key = pair[1];
-      var saved = '';
-      var dirty = false;
-      var timer = null;
-      var localKey = 'qieguo_box_' + key;
+
       function readLocal(){ try{ return localStorage.getItem(localKey) || ''; }catch(e){ return ''; } }
       function writeLocal(v){ try{ localStorage.setItem(localKey, v); return true; }catch(e){ return false; } }
-      function markSaved(){
-        el.classList.add('saved');
-        setTimeout(function(){ el.classList.remove('saved'); }, 1100);
-      }
+      function markSaved(){ el.classList.add('saved'); setTimeout(function(){ el.classList.remove('saved'); }, 1100); }
       function load(force){
-        if((state.month === 'm11' || state.salesPeriod === '11') && !admin.isAdmin){ el.value = ''; return; }
-        fetch(API + '/box/' + key, { cache: 'no-store' })
+        var fetchKey = key;
+        fetch(API + '/box/' + fetchKey, { cache: 'no-store' })
           .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
           .then(function(d){
+            if(fetchKey !== key) return;
             var content = d && d.content != null ? String(d.content) : '';
             saved = content;
             var h = Number(d && d.height);
@@ -3305,6 +3271,7 @@
             }
           })
           .catch(function(){
+            if(fetchKey !== key) return;
             var content = readLocal();
             saved = content;
             if(force || (document.activeElement !== el && !dirty)){
@@ -3317,11 +3284,12 @@
         if(!dirty || !admin.isAdmin) return;
         timer = null;
         var content = el.value;
+        var saveKey = key;
         writeLocal(content);
         saved = content;
         dirty = false;
         markSaved();
-        fetch(API + '/box/' + key, {
+        fetch(API + '/box/' + saveKey, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + admin.token },
           body: JSON.stringify({ content: content })
@@ -3329,11 +3297,6 @@
           if(r.status === 401){ el.readOnly = true; }
         }).catch(function(){});
       }
-      el.__sharedLoad = load;
-      var initBlank = (state.month === 'm11' || state.salesPeriod === '11') && !admin.isAdmin;
-      el.value = initBlank ? '' : readLocal();
-      saved = el.value;
-      if(initBlank){ el.readOnly = !admin.isAdmin; el.style.resize = admin.isAdmin ? 'vertical' : 'none'; }
       function saveHeight(){
         if(!admin.isAdmin) return;
         var h = Math.round(el.offsetHeight);
@@ -3347,6 +3310,35 @@
           if(r.status === 401){ el.readOnly = true; el.style.resize = 'none'; }
         }).catch(function(){});
       }
+      function switchKey(){
+        var next = cfg.keyFor();
+        if(next === key) return;
+        key = next;
+        localKey = 'qieguo_box_' + key;
+        saved = '';
+        dirty = false;
+        savedHeight = 0;
+        el.style.height = '';
+        if(timer){ clearTimeout(timer); timer = null; }
+        if(heightTimer){ clearTimeout(heightTimer); heightTimer = null; }
+        el.value = readLocal();
+        saved = el.value;
+        el.readOnly = !admin.isAdmin;
+        el.style.resize = admin.isAdmin ? 'vertical' : 'none';
+        load(true);
+      }
+      el.__sharedLoad = load;
+      el.__syncKey = switchKey;
+      document.addEventListener('qieguo-admin-change', function(e){
+        admin = e.detail || { isAdmin: false, token: '' };
+        el.readOnly = !admin.isAdmin;
+        el.style.resize = admin.isAdmin ? 'vertical' : 'none';
+        if(!admin.isAdmin){
+          if(timer){ clearTimeout(timer); timer = null; }
+          if(heightTimer){ clearTimeout(heightTimer); heightTimer = null; }
+          dirty = false;
+        }
+      });
       el.addEventListener('pointerup', saveHeight);
       el.addEventListener('mouseup', saveHeight);
       if(window.ResizeObserver){
@@ -3366,6 +3358,8 @@
         if(timer){ clearTimeout(timer); timer = null; }
         save();
       });
+      el.value = readLocal();
+      saved = el.value;
       load(true);
       setInterval(function(){ if(document.visibilityState === 'visible') load(false); }, 15000);
     });
