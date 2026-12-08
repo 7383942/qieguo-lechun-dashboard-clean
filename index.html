@@ -779,7 +779,8 @@
   "benchmark": {
     "tiShare": 0.51,
     "cpm": 29.0,
-    "cpe": 3.4
+    "cpe": 3.4,
+    "tiShare11": 0.544
   },
   "overview": {
     "m8": {
@@ -2702,7 +2703,7 @@
   function renderKpis(){
     var o = overviewMetrics(state.month);
     var grid = $('#kpiGrid');
-    var bench = DATA.benchmark && DATA.benchmark.tiShare;
+    var bench = DATA.benchmark && (state.month === 'm11' ? (DATA.benchmark.tiShare11 != null ? DATA.benchmark.tiShare11 : DATA.benchmark.tiShare) : DATA.benchmark.tiShare);
     function fmtOne(v){ return Number(v).toFixed(1).replace(/\.0$/, ''); }
     $$('.kpi', grid).forEach(function(card){
       var node = $('.num', card);
@@ -3123,11 +3124,12 @@
     var lW = LW - lLeft - lRight, lH = LH - lTop - lBottom;
     var lMax = Math.ceil(Math.max.apply(null, pos.products.map(function(p){ return Math.max.apply(null, p.values); })) / 100000) * 100000;
     function ly(v){ return lTop + lH - v / lMax * lH; }
-    var lTicks = [0, lMax / 3, lMax * 2 / 3, lMax];
+    var lTicks = [0, lMax / 2, lMax];
+    function fmtWan(v){ if(!v) return '0'; var n = v / 10000; return (Math.abs(n - Math.round(n)) < 0.001 ? n.toFixed(0) : n.toFixed(1)) + '万'; }
     var lGrid = lTicks.map(function(v){
       var y = ly(v);
       return '<line x1="' + lLeft + '" x2="' + (LW - lRight) + '" y1="' + y + '" y2="' + y + '" stroke="#F0EEE6" stroke-dasharray="3 3"></line>' +
-        '<text x="' + (lLeft - 7) + '" y="' + (y + 3) + '" text-anchor="end" font-size="8" fill="#9AA29A">' + fmtInt(v) + '</text>';
+        '<text x="' + (lLeft - 7) + '" y="' + (y + 3) + '" text-anchor="end" font-size="8" fill="#9AA29A">' + fmtWan(v) + '</text>';
     }).join('');
     var lxPos = months.map(function(m, i){ return lLeft + (months.length === 1 ? 0 : lW / (months.length - 1) * i); });
     var lLines = pos.products.map(function(p){
