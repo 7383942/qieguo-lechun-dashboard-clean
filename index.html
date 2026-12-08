@@ -382,6 +382,7 @@
   .trend-daily .area{fill:rgba(14,138,74,.07)}
   .trend-daily .line{fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
   .trend-daily .exposure{fill:none;stroke:#5B7FA6;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.95}
+  .trend-daily .daily-line{fill:none;stroke:#5B7FA6;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.9}
   .trend-peak{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(23,33,27,.28);z-index:5;pointer-events:none}
   .trend-peak.daily{background:var(--green)}
   .trend-peak.yogurt{background:#5B7FA6;pointer-events:auto;cursor:help}
@@ -2953,6 +2954,23 @@
     var isWeekly = !!weekly;
     var n = daily.length;
     if(!n) return;
+    var rawDaily = isWeekly ? internal.daily : [];
+    var hasDaily = !!(rawDaily && rawDaily.length);
+    var dailyMax = 0;
+    var dailyLinePath = '';
+    if(hasDaily){
+      var dvals = rawDaily.map(function(d){ return d.value; });
+      dailyMax = Math.ceil(Math.max.apply(null, dvals) / 2000) * 2000;
+      var dStart = new Date(rawDaily[0].date + 'T00:00:00Z');
+      var dEnd = new Date(rawDaily[rawDaily.length - 1].date + 'T00:00:00Z');
+      var dSpan = Math.max(1, (dEnd - dStart) / 86400000);
+      dailyLinePath = rawDaily.map(function(d, i){
+        var dt = new Date(d.date + 'T00:00:00Z');
+        var x = (dt - dStart) / 86400000 / dSpan * 100;
+        var y = 100 - d.value / dailyMax * 100;
+        return (i ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2);
+      }).join(' ');
+    }
     var pointX = function(i){ return isWeekly ? (i + 0.5) / n * 100 : (n === 1 ? 0 : i / (n - 1) * 100); };
     var boundaryX = function(i){ return isWeekly ? i / n * 100 : (n === 1 ? 0 : i / (n - 1) * 100); };
     var vals = daily.map(function(d){ return d.value; });
@@ -3002,7 +3020,9 @@
     var preAvg = maxDaily ? preVal / maxDaily * 100 : 0;
     var durAvg = maxDaily ? durVal / maxDaily * 100 : 0;
     var yLeft = [maxDaily, maxDaily * 0.75, maxDaily * 0.5, maxDaily * 0.25, 0].map(function(v){ return '<span>' + fmtInt(v) + '</span>'; }).join('');
-    var yRight = hasYogurt ? [maxYogurt, maxYogurt * 0.75, maxYogurt * 0.5, maxYogurt * 0.25, 0].map(function(v){ return '<span>' + fmtInt(v) + '</span>'; }).join('') : '';
+    var rightMax = hasDaily ? dailyMax : maxYogurt;
+    var hasRight = hasDaily || hasYogurt;
+    var yRight = hasRight ? [rightMax, rightMax * 0.75, rightMax * 0.5, rightMax * 0.25, 0].map(function(v){ return '<span>' + fmtInt(v) + '</span>'; }).join('') : '';
     var labelSource = isWeekly ? internal.weeklyLabels : internal.labels;
     var labels = (labelSource || []).map(function(item, i){
       var left;
@@ -3024,11 +3044,12 @@
       }).join('') + '</div>';
     }
 
-    $('#trendTitle').textContent = isWeekly ? '投放前后每周提货趋势' : (hasYogurt ? '投放前后每日提货与酸奶膏曝光趋势' : '投放前后每日提货趋势');
+    $('#trendTitle').textContent = isWeekly ? '投放前后提货趋势' : (hasYogurt ? '投放前后每日提货与酸奶膏曝光趋势' : '投放前后每日提货趋势');
     $('#trendLegend').innerHTML = '<span><i class="line"></i>' + (isWeekly ? '每周提货量' : '每日提货量') + '</span>' +
-      (hasYogurt ? '<span title="按自身峰值归一化，仅看走势"><i class="line alt"></i>酸奶膏曝光趋势</span>' : '') +
+      (isWeekly && hasDaily ? '<span><i class="line alt"></i>每日提货量</span>' : '') +
+      (!isWeekly && hasYogurt ? '<span title="按自身峰值归一化，仅看走势"><i class="line alt"></i>酸奶膏曝光趋势</span>' : '') +
       '<span><i class="dash"></i>' + (isWeekly ? '周期周均' : '周期日均') + '</span>';
-    $('#pickupTrend').innerHTML = '<div class="trend-chart' + (hasYogurt ? '' : ' no-yogurt') + '">' +
+    $('#pickupTrend').innerHTML = '<div class="trend-chart' + (hasRight ? '' : ' no-yogurt') + '">' +
       '<div class="trend-axis-left">' + yLeft + '</div>' +
       '<div class="trend-axis-right">' + yRight + '</div>' +
       '<div class="trend-plot">' +
@@ -3038,6 +3059,7 @@
         '<svg class="trend-daily" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="' + (isWeekly ? '每周' : '每日') + '提货量折线">' +
           '<path class="area" d="' + areaPath + '"></path>' +
           '<path class="line" d="' + linePath + '"></path>' +
+          (dailyLinePath ? '<path class="daily-line" d="' + dailyLinePath + '"></path>' : '') +
           (yogurtPath ? '<path class="exposure" d="' + yogurtPath + '"></path>' : '') +
         '</svg>' +
         '<div class="trend-peak daily" style="left:' + peakDailyX.toFixed(2) + '%;top:' + peakDailyY.toFixed(2) + '%"></div>' +
