@@ -2723,7 +2723,8 @@
       var from = lastValues[m.key] == null ? 0 : lastValues[m.key];
       var fmt = FORMATTERS[m.fmtKey];
       var ratioNote = m.key === 'tiShare' ? '<span class="ratio-note">深度 ' + fmtInt(o.deep) + ' / 种草 ' + fmtInt(o.seed) + '</span>' : '';
-      var benchNote = (m.key === 'tiShare' && bench != null) ? '<span class="ratio-benchmark-note" title="品牌6–9月TI占比均值">品牌6–9月TI占比均值 ' + (bench * 100).toFixed(1) + '%</span>' : '';
+      var benchLabel = state.month === 'm11' ? '品牌6–11月TI占比均值' : '品牌6–9月TI占比均值';
+      var benchNote = (m.key === 'tiShare' && bench != null) ? '<span class="ratio-benchmark-note" title="' + benchLabel + '">' + benchLabel + ' ' + (bench * 100).toFixed(1) + '%</span>' : '';
       var cls = 'kpi' + (m.cls ? ' ' + m.cls : '') + (m.wide ? ' wide' : '');
       return '<article class="' + cls + '" data-key="' + m.key + '" title="' + esc(m.tip) + '" style="animation-delay:' + (idx * 22) + 'ms">' +
         '<div class="label">' + m.label + (m.info ? '<span class="info" title="' + esc(m.tip) + '" aria-hidden="true">i</span>' : '') + (m.note ? '<span class="label-note">' + m.note + '</span>' : '') + '</div>' +
