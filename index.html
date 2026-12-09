@@ -2631,7 +2631,7 @@
     {key:'tiShare', label:'TI占比', fmtKey:'pct1', info:true, wide:true, note:'新增深度种草人群 ÷ 新增种草人群', tip:'TI占比 = 新增深度种草人群 ÷ 新增种草人群'}
   ];
 
-  var state = {month:'all', sortKey:'date', sortDir:'desc', salesPeriod:'8-9'};
+  var state = {month:'m11', sortKey:'date', sortDir:'desc', salesPeriod:'11'};
   try{
     var initialMonth = new URLSearchParams(location.search).get('month');
     if(initialMonth && MONTH_LABEL[initialMonth]) state.month = initialMonth;
