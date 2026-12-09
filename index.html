@@ -3419,6 +3419,7 @@
     var token = '';
     var isAdmin = false;
     var savedText = '';
+    var NOTE_FALLBACK = "12月Taco新品推广内容方向\n\n新品种草阶段，以直观展现和测评推荐为主，促成好奇驱动下的首次购买尝试。\n\n达人结构：腰部+初级达人\n\n#聚会零食 #氛围感零食 #健康下午茶零食 #独居零食 #办公室零食";
 
     function getToken(){ try{ return sessionStorage.getItem(TOKEN_KEY) || ''; }catch(e){ return ''; } }
     function setToken(v){ try{ if(v) sessionStorage.setItem(TOKEN_KEY, v); else sessionStorage.removeItem(TOKEN_KEY); }catch(e){} }
@@ -3454,11 +3455,16 @@
       }
       setMeta(data && data.updated_at, content);
     }
+    function applyFallback(){
+      var editing = isAdmin && (document.activeElement === text || text.dataset.dirty === '1');
+      if(!editing){ text.value = NOTE_FALLBACK; savedText = NOTE_FALLBACK; }
+      meta.textContent = '所有人可见 · 补充说明';
+    }
     function loadNote(force){
       fetch(NOTE_API + '/note', { cache: 'no-store' })
         .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function(d){ applyShared(d, !!force); })
-        .catch(function(){ meta.textContent = '共享说明暂时无法加载，请检查网络'; });
+        .catch(function(){ applyFallback(); });
     }
     function openModal(){
       if(isAdmin){
@@ -3557,6 +3563,7 @@
     $('#logoutBtn').addEventListener('click', logout);
 
     setAdminMode(false);
+    applyFallback();
     loadNote(true);
     if(token){
       fetch(NOTE_API + '/session', {
