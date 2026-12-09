@@ -799,6 +799,8 @@
   </section>
 </main>
 
+<button class="save-all-btn" id="saveAllBtn" type="button" hidden>保存文字</button>
+
 <div class="modal-backdrop" id="adminModal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
     <h3 id="adminModalTitle">管理员登录</h3>
@@ -3402,6 +3404,7 @@
       }
       el.__sharedLoad = load;
       el.__syncKey = switchKey;
+      el.__saveNow = save;
       document.addEventListener('qieguo-admin-change', function(e){
         admin = e.detail || { isAdmin: false, token: '' };
         el.readOnly = !admin.isAdmin;
@@ -3477,6 +3480,8 @@
       entry.classList.toggle('active', on);
       var logoutTop = $('#logoutTopBtn');
       if(logoutTop) logoutTop.hidden = !on;
+      var saveAll = $('#saveAllBtn');
+      if(saveAll) saveAll.hidden = !on;
       if(!on) status.textContent = '';
       window.__qieguoAdmin.isAdmin = !!on;
       window.__qieguoAdmin.token = on ? token : '';
@@ -3601,6 +3606,12 @@
     $('#logoutBtn').addEventListener('click', logout);
     var logoutTop = $('#logoutTopBtn');
     if(logoutTop) logoutTop.addEventListener('click', logout);
+    var saveAll = $('#saveAllBtn');
+    if(saveAll) saveAll.addEventListener('click', function(){
+      $$('.inline-note').forEach(function(el){ if(el.__saveNow) el.__saveNow(); });
+      saveAll.textContent = '已保存';
+      setTimeout(function(){ saveAll.textContent = '保存文字'; }, 1200);
+    });
 
     setAdminMode(false);
     applyFallback();
